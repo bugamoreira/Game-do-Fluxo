@@ -157,7 +157,9 @@ function Painel({
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ItemToast[]>([]);
   const [telao, setTelao] = useState(false);
-  const [trocandoSenha, setTrocandoSenha] = useState(false);
+  // Senha provisória: o painel abre já pedindo a troca, sem opção de pular.
+  const [trocandoSenha, setTrocandoSenha] = useState(sessao.trocarSenha);
+  const [senhaObrigatoria, setSenhaObrigatoria] = useState(sessao.trocarSenha);
   const [relatorio, setRelatorio] = useState<{ turmaId: string; slug: string } | null>(null);
   const [abrindo, setAbrindo] = useState(false);
   const [erroAbrir, setErroAbrir] = useState<string | null>(null);
@@ -546,9 +548,11 @@ function Painel({
       {telao && codigo && <ModoTelao url={linkTelao(origem, codigo, demo)} onSair={() => setTelao(false)} />}
       <TrocarSenha
         aberto={trocandoSenha}
+        obrigatoria={senhaObrigatoria}
         servicos={servicos}
         onFechar={() => setTrocandoSenha(false)}
         onTrocada={() => {
+          setSenhaObrigatoria(false);
           setTrocandoSenha(false);
           avisar('sucesso', 'Senha trocada', 'Use a senha nova no próximo login.');
         }}

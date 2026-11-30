@@ -22,6 +22,8 @@ export const NovaSenhaSchema = z
 export const SessaoFacilitadorSchema = z.object({
   userId: IdSchema,
   email: z.string(),
+  /** Conta criada com senha provisória: precisa trocar antes de usar o painel. */
+  trocarSenha: z.boolean().default(false),
 });
 export type SessaoFacilitador = z.infer<typeof SessaoFacilitadorSchema>;
 

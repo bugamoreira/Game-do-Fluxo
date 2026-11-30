@@ -64,6 +64,16 @@ async function mostrarLeads() {
   }
 }
 
+function mostrarTrocaPendente() {
+  raiz.replaceChildren(
+    el('main', { class: 'l' },
+      el('h1', {}, 'Leads da pesquisa'),
+      el('p', { class: 'aviso' }, 'Primeiro acesso: crie a sua senha no painel do facilitador e depois volte aqui.'),
+      el('p', { style: 'margin-top:16px' }, el('a', { href: '/instrutor.html', style: 'color:var(--amarelo);font-weight:800' }, 'Abrir o painel do facilitador')),
+    ),
+  );
+}
+
 function mostrarLogin(erro?: string) {
   const email = el('input', { type: 'email', id: 'email', autocomplete: 'username', required: '' }) as HTMLInputElement;
   const senha = el('input', { type: 'password', id: 'senha', autocomplete: 'current-password', required: '' }) as HTMLInputElement;
@@ -78,7 +88,7 @@ function mostrarLogin(erro?: string) {
     ev.preventDefault();
     botao.disabled = true;
     facilitadorService.login(email.value.trim(), senha.value).then(
-      () => void mostrarLeads(),
+      (s) => (s.trocarSenha ? mostrarTrocaPendente() : void mostrarLeads()),
       (e: unknown) => {
         botao.disabled = false;
         aviso.textContent = mensagemErro(e);
@@ -89,4 +99,7 @@ function mostrarLogin(erro?: string) {
   raiz.replaceChildren(el('main', { class: 'l' }, el('h1', {}, 'Leads da pesquisa'), form));
 }
 
-void facilitadorService.sessaoAtual().then((s) => (s ? mostrarLeads() : mostrarLogin()), () => mostrarLogin());
+void facilitadorService.sessaoAtual().then(
+  (s) => (!s ? mostrarLogin() : s.trocarSenha ? mostrarTrocaPendente() : mostrarLeads()),
+  () => mostrarLogin(),
+);

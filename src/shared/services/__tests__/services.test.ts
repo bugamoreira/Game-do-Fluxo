@@ -354,7 +354,7 @@ describe('facilitadorService', () => {
   it('trocarSenha: envia a senha nova ao Auth', async () => {
     updateUser.mockResolvedValueOnce({ data: { user: { id: 'u1' } }, error: null });
     await facilitadorService.trocarSenha('uma-senha-bem-longa');
-    expect(updateUser).toHaveBeenCalledWith({ password: 'uma-senha-bem-longa' });
+    expect(updateUser).toHaveBeenCalledWith({ password: 'uma-senha-bem-longa', data: { trocar_senha: false } });
   });
 
   it('trocarSenha: senha igual à atual vira DadosInvalidos com mensagem própria', async () => {
@@ -381,9 +381,14 @@ describe('facilitadorService', () => {
     await expect(facilitadorService.login('f@x.com', 'senha-boa')).rejects.toBeInstanceOf(SemConexao);
   });
 
+  it('login com senha provisória pede troca', async () => {
+    signInWithPassword.mockResolvedValueOnce({ data: { user: { id: 'u2', email: 'j@x.com', user_metadata: { trocar_senha: true } } }, error: null });
+    expect(await facilitadorService.login('j@x.com', 'senha-boa')).toEqual({ userId: 'u2', email: 'j@x.com', trocarSenha: true });
+  });
+
   it('login ok devolve a sessão', async () => {
     signInWithPassword.mockResolvedValueOnce({ data: { user: { id: 'u1', email: 'f@x.com' } }, error: null });
-    expect(await facilitadorService.login('f@x.com', 'senha-boa')).toEqual({ userId: 'u1', email: 'f@x.com' });
+    expect(await facilitadorService.login('f@x.com', 'senha-boa')).toEqual({ userId: 'u1', email: 'f@x.com', trocarSenha: false });
   });
 
   it('pausar: p_turma_id e devolve o estado da turma (visão do facilitador)', async () => {
@@ -439,7 +444,7 @@ describe('facilitadorService', () => {
 
   it('sessaoAtual: restaura a sessão salva; sem sessão ou com falha devolve null', async () => {
     getSession.mockResolvedValueOnce({ data: { session: { user: { id: 'u1', email: 'f@x.com' } } }, error: null });
-    expect(await facilitadorService.sessaoAtual()).toEqual({ userId: 'u1', email: 'f@x.com' });
+    expect(await facilitadorService.sessaoAtual()).toEqual({ userId: 'u1', email: 'f@x.com', trocarSenha: false });
     getSession.mockResolvedValueOnce({ data: { session: null }, error: null });
     expect(await facilitadorService.sessaoAtual()).toBeNull();
     getSession.mockRejectedValueOnce(new TypeError('Failed to fetch'));

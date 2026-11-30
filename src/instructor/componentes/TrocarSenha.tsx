@@ -14,9 +14,11 @@ interface TrocarSenhaProps {
   servicos: ServicosFacilitador;
   onFechar: () => void;
   onTrocada: () => void;
+  /** Primeiro acesso com senha provisória: não dá para cancelar nem fechar. */
+  obrigatoria?: boolean;
 }
 
-export function TrocarSenha({ aberto, servicos, onFechar, onTrocada }: TrocarSenhaProps) {
+export function TrocarSenha({ aberto, servicos, onFechar, onTrocada, obrigatoria = false }: TrocarSenhaProps) {
   const idNova = useId();
   const idConfirma = useId();
   const idErro = useId();
@@ -26,6 +28,7 @@ export function TrocarSenha({ aberto, servicos, onFechar, onTrocada }: TrocarSen
   const [enviando, setEnviando] = useState(false);
 
   function fechar() {
+    if (obrigatoria) return;
     setNova('');
     setConfirma('');
     setErro(null);
@@ -56,8 +59,13 @@ export function TrocarSenha({ aberto, servicos, onFechar, onTrocada }: TrocarSen
     <Modal
       aberto={aberto}
       onFechar={fechar}
-      titulo="Trocar senha"
-      descricao="Use ao menos 12 caracteres. A senha nova vale para o próximo login."
+      titulo={obrigatoria ? 'Crie a sua senha' : 'Trocar senha'}
+      descricao={
+        obrigatoria
+          ? 'Primeiro acesso: troque a senha provisória por uma só sua, com ao menos 12 caracteres.'
+          : 'Use ao menos 12 caracteres. A senha nova vale para o próximo login.'
+      }
+      bloquearFundo={obrigatoria}
       largura="p"
     >
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
@@ -99,9 +107,11 @@ export function TrocarSenha({ aberto, servicos, onFechar, onTrocada }: TrocarSen
           </p>
         )}
         <div className="flex justify-end gap-3">
-          <Button type="button" variante="contorno" onClick={fechar}>
-            Cancelar
-          </Button>
+          {!obrigatoria && (
+            <Button type="button" variante="contorno" onClick={fechar}>
+              Cancelar
+            </Button>
+          )}
           <Button type="submit" variante="verde" carregando={enviando}>
             Salvar senha nova
           </Button>

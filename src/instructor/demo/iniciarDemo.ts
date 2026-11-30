@@ -20,7 +20,7 @@ export function iniciarDemo(parametros: URLSearchParams): {
   const logado = fase !== 'login';
   return {
     servicos,
-    sessaoInicial: logado ? { userId: 'facilitador-demo', email: 'facilitador@demo.cbmede' } : null,
+    sessaoInicial: logado ? { userId: 'facilitador-demo', email: 'facilitador@demo.cbmede', trocarSenha: false } : null,
     codigoInicial: fase === 'login' || fase === 'nova' ? null : 'CBMEDE',
   };
 }

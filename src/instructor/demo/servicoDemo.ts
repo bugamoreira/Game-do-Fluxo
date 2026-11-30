@@ -321,7 +321,7 @@ export function criarServicoDemo(opcoes: OpcoesDemo = {}): ServicosFacilitador &
       await espera();
       if (!/^\S+@\S+\.\S+$/.test(email.trim())) throw new DadosInvalidos('E-mail inválido');
       if (senha.length < 6) throw new NaoAutorizado('E-mail ou senha incorretos.');
-      return { userId: 'facilitador-demo', email: email.trim() };
+      return { userId: 'facilitador-demo', email: email.trim(), trocarSenha: false };
     },
 
     async sessaoAtual() {

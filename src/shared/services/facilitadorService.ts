@@ -67,7 +67,11 @@ export const facilitadorService = {
       if (mapeado instanceof SemConexao) throw mapeado;
       throw new NaoAutorizado('E-mail ou senha incorretos.', error);
     }
-    const r = SessaoFacilitadorSchema.safeParse({ userId: data.user?.id, email: data.user?.email ?? entrada.email });
+    const r = SessaoFacilitadorSchema.safeParse({
+      userId: data.user?.id,
+      email: data.user?.email ?? entrada.email,
+      trocarSenha: data.user?.user_metadata?.trocar_senha === true,
+    });
     if (!r.success) throw new RespostaInvalida('login', r.error);
     return r.data;
   },
@@ -83,7 +87,11 @@ export const facilitadorService = {
       const { data, error } = await clienteComSessao().auth.getSession();
       const usuario = data.session?.user;
       if (error || !usuario) return null;
-      const r = SessaoFacilitadorSchema.safeParse({ userId: usuario.id, email: usuario.email ?? '' });
+      const r = SessaoFacilitadorSchema.safeParse({
+        userId: usuario.id,
+        email: usuario.email ?? '',
+        trocarSenha: usuario.user_metadata?.trocar_senha === true,
+      });
       return r.success ? r.data : null;
     } catch {
       return null;
@@ -114,7 +122,8 @@ export const facilitadorService = {
     const senha = validarEntrada(NovaSenhaSchema, novaSenha);
     let resposta: Awaited<ReturnType<ReturnType<typeof clienteComSessao>['auth']['updateUser']>>;
     try {
-      resposta = await clienteComSessao().auth.updateUser({ password: senha });
+      // Também apaga a marca de senha provisória (contas criadas para um novo facilitador).
+      resposta = await clienteComSessao().auth.updateUser({ password: senha, data: { trocar_senha: false } });
     } catch (e) {
       throw new SemConexao(undefined, e);
     }
